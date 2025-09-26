@@ -1,0 +1,110 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <cctype>  // для isalpha, isdigit
+#include <locale>
+using namespace std;
+
+// ЗАВДАННЯ 1: Порівняння рядків двох файлів
+void compareFiles(const string& file1, const string& file2) {
+    cout << "SetControleOutput: ЗАВДАННЯ 1 – Порівняння рядків двох файлів\n";
+
+    ifstream f1(file1), f2(file2);
+    if (!f1.is_open() || !f2.is_open()) {
+        cerr << "Не вдалося відкрити один із файлів." << endl;
+        return;
+    }
+
+    string line1, line2;
+    int lineNumber = 1;
+    bool identical = true;
+
+    while (getline(f1, line1) && getline(f2, line2)) {
+        if (line1 != line2) {
+            identical = false;
+            cout << "Рядок " << lineNumber << " не збігається:" << endl;
+            cout << " Файл 1: " << line1 << endl;
+            cout << " Файл 2: " << line2 << endl;
+        }
+        lineNumber++;
+    }
+
+    // Перевірка, чи один файл довший
+    while (getline(f1, line1)) {
+        identical = false;
+        cout << "Файл 1 має зайвий рядок " << lineNumber << ": " << line1 << endl;
+        lineNumber++;
+    }
+    while (getline(f2, line2)) {
+        identical = false;
+        cout << "Файл 2 має зайвий рядок " << lineNumber << ": " << line2 << endl;
+        lineNumber++;
+    }
+
+    if (identical) {
+        cout << "Усі рядки однакові!" << endl;
+    }
+
+    cout << "ControleOutput\n" << endl;
+}
+
+// Функція перевірки, чи символ є голосною буквою
+bool isVowel(char ch) {
+    ch = tolower(ch);
+    return ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' ||
+           ch == 'а' || ch == 'е' || ch == 'є' || ch == 'и' || ch == 'і' ||
+           ch == 'ї' || ch == 'о' || ch == 'у' || ch == 'ю' || ch == 'я';
+}
+
+// ЗАВДАННЯ 2: Аналіз текстового файлу та запис статистики
+void analyzeFile(const string& inputFile, const string& outputFile) {
+    cout << "SetControleOutput: ЗАВДАННЯ 2 – Аналіз тексту та створення статистики\n";
+
+    ifstream in(inputFile);
+    ofstream out(outputFile);
+
+    if (!in.is_open() || !out.is_open()) {
+        cerr << "Не вдалося відкрити файл для читання або запису." << endl;
+        return;
+    }
+
+    int charCount = 0;
+    int lineCount = 0;
+    int vowelCount = 0;
+    int consonantCount = 0;
+    int digitCount = 0;
+
+    string line;
+    while (getline(in, line)) {
+        lineCount++;
+        for (char ch : line) {
+            if (!isspace(ch)) charCount++; // Пропуски не враховуються
+
+            if (isdigit(ch)) {
+                digitCount++;
+            } else if (isalpha(ch)) {
+                if (isVowel(ch)) {
+                    vowelCount++;
+                } else {
+                    consonantCount++;
+                }
+            }
+        }
+    }
+
+    // Запис результатів у файл
+    out << "Кількість символів: " << charCount << endl;
+    out << "Кількість рядків: " << lineCount << endl;
+    out << "Кількість голосних букв: " << vowelCount << endl;
+    out << "Кількість приголосних букв: " << consonantCount << endl;
+    out << "Кількість цифр: " << digitCount << endl;
+
+    cout << "Аналіз завершено. Статистика записана у файл '" << outputFile << "'." << endl;
+    cout << "ControleOutput\n" << endl;
+}
+
+int main() {
+    compareFiles("file1.txt", "file2.txt");
+    analyzeFile("file1.txt", "stats.txt");
+    return 0;
+}
